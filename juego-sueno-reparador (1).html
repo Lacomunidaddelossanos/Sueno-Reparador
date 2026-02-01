@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💤 Maestro del Sueño - Juego Educativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --night-sky: #0a1128;
+            --deep-purple: #1f1147;
+            --moon-glow: #ffd700;
+            --dream-blue: #4cc9f0;
+            --soft-pink: #f72585;
+            --success-green: #06ffa5;
+            --error-red: #ff006e;
+            --cloud-white: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--night-sky) 0%, var(--deep-purple) 100%);
+            min-height: 100vh;
+            color: var(--cloud-white);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Estrellas animadas de fondo */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Righteous', cursive;
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, var(--moon-glow), var(--dream-blue), var(--soft-pink));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5)); }
+            to { filter: drop-shadow(0 0 20px rgba(76, 201, 240, 0.8)); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--dream-blue);
+            font-weight: 600;
+        }
+
+        .score-board {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 40px;
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Righteous', cursive;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(76, 201, 240, 0.3);
+            animation: scaleIn 0.6s ease-out;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .question-number {
+            color: var(--moon-glow);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(76, 201, 240, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .option:hover {
+            transform: translateX(5px);
+            border-color: var(--moon-glow);
+            background: rgba(255, 215, 0, 0.15);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.selected {
+            background: rgba(76, 201, 240, 0.3);
+            border-color: var(--dream-blue);
+        }
+
+        .option.correct {
+            background: rgba(6, 255, 165, 0.3);
+            border-color: var(--success-green);
+            animation: correctPulse 0.6s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .option.incorrect {
+            background: rgba(255, 0, 110, 0.3);
+            border-color: var(--error-red);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .feedback.correct {
+            background: rgba(6, 255, 165, 0.2);
+            border: 2px solid var(--success-green);
+            color: var(--success-green);
+        }
+
+        .feedback.incorrect {
+            background: rgba(255, 0, 110, 0.2);
+            border: 2px solid var(--error-red);
+            color: var(--error-red);
+        }
+
+        .explanation {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, var(--moon-glow), var(--dream-blue));
+            color: var(--night-sky);
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 25px;
+            font-family: 'Righteous', cursive;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+        }
+
+        .next-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .final-screen {
+            text-align: center;
+            animation: scaleIn 0.8s ease-out;
+        }
+
+        .final-score {
+            font-size: 5rem;
+            font-family: 'Righteous', cursive;
+            background: linear-gradient(45deg, var(--moon-glow), var(--dream-blue));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 30px 0;
+        }
+
+        .final-message {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .final-advice {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 2px solid rgba(76, 201, 240, 0.3);
+        }
+
+        .final-advice h3 {
+            color: var(--moon-glow);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .final-advice ul {
+            text-align: left;
+            list-style: none;
+            padding: 0;
+        }
+
+        .final-advice li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .final-advice li::before {
+            content: '⭐';
+            position: absolute;
+            left: 0;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, var(--soft-pink), var(--dream-blue));
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Righteous', cursive;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(247, 37, 133, 0.3);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(247, 37, 133, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .final-score {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="game-header">
+            <h1>💤 Maestro del Sueño</h1>
+            <p class="subtitle">Descubre los secretos de un descanso reparador</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">Pregunta</div>
+                <div class="score-value" id="currentQuestion">1</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Correctas</div>
+                <div class="score-value" style="color: var(--success-green);" id="correctCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Puntos</div>
+                <div class="score-value" style="color: var(--moon-glow);" id="totalScore">0</div>
+            </div>
+        </div>
+
+        <div id="gameContainer"></div>
+    </div>
+
+    <script>
+        // Crear estrellas animadas
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        const questions = [
+            {
+                question: "¿Cuál es el rango de temperatura ideal para un sueño reparador?",
+                options: [
+                    "15°C a 17°C",
+                    "18°C a 20°C",
+                    "22°C a 24°C",
+                    "25°C a 27°C"
+                ],
+                correct: 1,
+                explanation: "La temperatura ideal es entre 18°C y 20°C. Esto ayuda al cuerpo a disminuir su temperatura central, facilitando la producción de melatonina y promoviendo el sueño profundo."
+            },
+            {
+                question: "¿Cuántas horas deben dormir los adultos por noche?",
+                options: [
+                    "5 a 6 horas",
+                    "6 a 7 horas",
+                    "7 a 9 horas",
+                    "9 a 11 horas"
+                ],
+                correct: 2,
+                explanation: "Los adultos necesitan entre 7 y 9 horas de sueño por noche para un descanso óptimo y mantener la salud física y mental."
+            },
+            {
+                question: "¿Después de qué hora NO deberías consumir cafeína?",
+                options: [
+                    "Después de las 12:00 p.m.",
+                    "Después de las 2:00 p.m.",
+                    "Después de las 4:00 p.m.",
+                    "Después de las 6:00 p.m."
+                ],
+                correct: 1,
+                explanation: "No se debe consumir cafeína después de las 2:00 p.m. Su vida media es de 4-6 horas, lo que significa que a las 10:00 p.m. aún puede tener el 50% de la cafeína circulando en tu sistema."
+            },
+            {
+                question: "¿Cuál es el nivel máximo de ruido recomendado para un sueño reparador?",
+                options: [
+                    "≤ 20 dB (susurro)",
+                    "≤ 30 dB (susurro suave)",
+                    "≤ 50 dB (conversación)",
+                    "≤ 70 dB (tráfico)"
+                ],
+                correct: 1,
+                explanation: "La OMS recomienda un nivel máximo de ruido de ≤ 30 dB durante el sueño. Ruidos superiores alteran la arquitectura del sueño y aumentan el cortisol."
+            },
+            {
+                question: "¿Cuánto tiempo antes de dormir deberías apagar dispositivos electrónicos?",
+                options: [
+                    "15 minutos",
+                    "30 minutos",
+                    "60 minutos",
+                    "120 minutos"
+                ],
+                correct: 2,
+                explanation: "Se recomienda apagar dispositivos electrónicos al menos 60 minutos antes de dormir. La luz azul que emiten inhibe la producción de melatonina en más del 20%."
+            },
+            {
+                question: "¿Cuál es la duración ideal de una siesta 'Power Nap'?",
+                options: [
+                    "5 a 10 minutos",
+                    "10 a 30 minutos",
+                    "45 a 60 minutos",
+                    "90 a 120 minutos"
+                ],
+                correct: 1,
+                explanation: "Las siestas de 10 a 30 minutos son las más recomendadas. Permiten descansar sin entrar en sueño profundo, evitando la sensación de aturdimiento al despertar."
+            },
+            {
+                question: "¿Qué efecto tiene el alcohol en el sueño?",
+                options: [
+                    "Mejora la calidad del sueño REM",
+                    "Ayuda a dormir más profundamente toda la noche",
+                    "Fragmenta el sueño y suprime la fase REM",
+                    "No tiene ningún efecto significativo"
+                ],
+                correct: 2,
+                explanation: "Aunque el alcohol puede inducir el sueño inicialmente, fragmenta el descanso y suprime masivamente el sueño REM, la fase crucial para la restauración mental y memoria."
+            },
+            {
+                question: "¿Cuánto tiempo antes de dormir deberías terminar de cenar?",
+                options: [
+                    "30 minutos a 1 hora",
+                    "1 a 2 horas",
+                    "2 a 3 horas",
+                    "4 a 5 horas"
+                ],
+                correct: 2,
+                explanation: "Se recomienda terminar la cena 2-3 horas antes de acostarse. Esto permite que la digestión no interfiera con el sueño, ya que comer aumenta la temperatura corporal."
+            },
+            {
+                question: "¿Qué porcentaje de humedad es ideal en la habitación para dormir?",
+                options: [
+                    "20% a 30%",
+                    "30% a 40%",
+                    "40% a 60%",
+                    "70% a 80%"
+                ],
+                correct: 2,
+                explanation: "La humedad ideal está entre 40% y 60%. Un aire demasiado seco o húmedo puede causar molestias en las vías respiratorias y afectar la calidad del sueño."
+            },
+            {
+                question: "¿Cuál de estas plantas NO tiene evidencia científica sólida para mejorar el sueño?",
+                options: [
+                    "Valeriana",
+                    "Manzanilla",
+                    "Lavanda",
+                    "Todas tienen evidencia científica"
+                ],
+                correct: 3,
+                explanation: "Todas las opciones mencionadas (valeriana, manzanilla y lavanda) tienen evidencia científica que respalda su efectividad para mejorar la calidad del sueño."
+            },
+            {
+                question: "¿En qué fase del sueño ocurre la mayor reparación física del cuerpo?",
+                options: [
+                    "Fase 1 (N1) - Adormecimiento",
+                    "Fase 2 (N2) - Sueño Ligero",
+                    "Fase 3 (N3) - Sueño Profundo",
+                    "Fase REM - Sueños"
+                ],
+                correct: 2,
+                explanation: "La Fase 3 (N3) o sueño profundo es la más reparadora a nivel físico. Aquí el cuerpo libera hormonas de crecimiento, repara tejidos y fortalece el sistema inmunológico."
+            },
+            {
+                question: "¿Cuándo es el mejor momento para exponerse al sol para mejorar el sueño nocturno?",
+                options: [
+                    "Al mediodía (12:00 p.m. - 2:00 p.m.)",
+                    "Por la tarde (4:00 p.m. - 6:00 p.m.)",
+                    "Por la mañana (primeras 1-2 horas después de despertar)",
+                    "No importa la hora del día"
+                ],
+                correct: 2,
+                explanation: "Exponerse al sol dentro de las primeras 1-2 horas después de despertar ayuda a mantener el ciclo sueño-vigilia estable, adelantando la fase circadiana y facilitando el sueño profundo."
+            },
+            {
+                question: "¿Con qué frecuencia deberías reemplazar tu colchón?",
+                options: [
+                    "Cada 3-4 años",
+                    "Cada 5-6 años",
+                    "Cada 8 años",
+                    "Cada 10-12 años"
+                ],
+                correct: 2,
+                explanation: "Se recomienda reemplazar el colchón cada 8 años (antes si hay hundimientos visibles). Los colchones viejos acumulan ácaros y pierden su capacidad de soporte adecuado."
+            },
+            {
+                question: "¿Qué técnica de respiración se recomienda para inducir el sueño?",
+                options: [
+                    "Respiración 2-4-6",
+                    "Respiración 3-5-7",
+                    "Respiración 4-7-8",
+                    "Respiración 5-10-15"
+                ],
+                correct: 2,
+                explanation: "La técnica 4-7-8 es la recomendada: inhalar 4 segundos, aguantar 7 segundos, exhalar 8 segundos. Esta técnica activa el sistema nervioso parasimpático y promueve la relajación."
+            },
+            {
+                question: "¿Cuánto tiempo necesitas usar infusiones de hierbas de forma continua para ver efectos en el sueño?",
+                options: [
+                    "3-5 días",
+                    "1 semana",
+                    "2 semanas",
+                    "1 mes"
+                ],
+                correct: 2,
+                explanation: "Los efectos de las infusiones herbales empiezan a aparecer solo después de dos semanas de uso continuo. La constancia es clave para obtener beneficios."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let selectedAnswer = null;
+
+        function renderQuestion() {
+            const container = document.getElementById('gameContainer');
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            
+            let html = `
+                <div class="question-card">
+                    <div class="question-number">Pregunta ${currentQuestionIndex + 1} de ${questions.length}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" data-index="${index}" onclick="selectAnswer(${index})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="feedback"></div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(index) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = index;
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const feedbackDiv = document.getElementById('feedback');
+            
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            const isCorrect = index === question.correct;
+            
+            options[index].classList.add('selected');
+            
+            setTimeout(() => {
+                options[question.correct].classList.add('correct');
+                
+                if (!isCorrect) {
+                    options[index].classList.add('incorrect');
+                }
+                
+                if (isCorrect) {
+                    score += 100;
+                    correctAnswers++;
+                    document.getElementById('totalScore').textContent = score;
+                    document.getElementById('correctCount').textContent = correctAnswers;
+                    feedbackDiv.innerHTML = `
+                        <div class="feedback correct">
+                            <div>✨ ¡Excelente! Respuesta correcta</div>
+                            <div class="explanation">${question.explanation}</div>
+                        </div>
+                    `;
+                } else {
+                    feedbackDiv.innerHTML = `
+                        <div class="feedback incorrect">
+                            <div>❌ Respuesta incorrecta</div>
+                            <div class="explanation">${question.explanation}</div>
+                        </div>
+                    `;
+                }
+                
+                feedbackDiv.innerHTML += `
+                    <button class="next-btn" onclick="nextQuestion()">
+                        ${currentQuestionIndex < questions.length - 1 ? 'Siguiente Pregunta →' : 'Ver Resultados 🏆'}
+                    </button>
+                `;
+            }, 300);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            const container = document.getElementById('gameContainer');
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            
+            let message, emoji, advice;
+            
+            if (percentage >= 90) {
+                emoji = '🌟';
+                message = '¡Eres un Experto del Sueño!';
+                advice = [
+                    'Tu conocimiento es impresionante. ¡Sigue aplicando estos hábitos!',
+                    'Considera compartir tus conocimientos con amigos y familia',
+                    'Mantén la consistencia en tu rutina de sueño'
+                ];
+            } else if (percentage >= 70) {
+                emoji = '😴';
+                message = '¡Muy Buen Nivel!';
+                advice = [
+                    'Tienes una buena base sobre higiene del sueño',
+                    'Revisa los temas donde fallaste para mejorar',
+                    'Implementa gradualmente más hábitos saludables'
+                ];
+            } else if (percentage >= 50) {
+                emoji = '💤';
+                message = 'Vas por Buen Camino';
+                advice = [
+                    'Hay espacio para mejorar tu conocimiento sobre el sueño',
+                    'Enfócate en implementar 2-3 cambios a la vez',
+                    'La temperatura y la luz son puntos de partida clave'
+                ];
+            } else {
+                emoji = '😪';
+                message = '¡Tiempo de Aprender!';
+                advice = [
+                    'El sueño es fundamental para tu salud - ¡vale la pena aprender!',
+                    'Comienza con lo básico: horarios regulares y temperatura',
+                    'Cada pequeño cambio suma para mejor descanso'
+                ];
+            }
+            
+            container.innerHTML = `
+                <div class="question-card final-screen">
+                    <div style="font-size: 5rem; margin-bottom: 20px;">${emoji}</div>
+                    <div class="final-message">${message}</div>
+                    <div class="final-score">${correctAnswers}/${questions.length}</div>
+                    <div style="font-size: 1.5rem; color: var(--moon-glow); margin-bottom: 30px;">
+                        ${percentage}% de respuestas correctas
+                    </div>
+                    
+                    <div class="final-advice">
+                        <h3>📚 Consejos para ti:</h3>
+                        <ul>
+                            ${advice.map(tip => `<li>${tip}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="final-advice">
+                        <h3>💡 Recordatorios Clave para un Sueño Reparador:</h3>
+                        <ul>
+                            <li>Mantén tu habitación entre 18-20°C</li>
+                            <li>Duerme 7-9 horas cada noche</li>
+                            <li>Evita cafeína después de las 2:00 p.m.</li>
+                            <li>Apaga pantallas 60 minutos antes de dormir</li>
+                            <li>Exponerte al sol por la mañana ayuda al ritmo circadiano</li>
+                        </ul>
+                    </div>
+                    
+                    <button class="restart-btn" onclick="restartGame()">
+                        🔄 Jugar de Nuevo
+                    </button>
+                </div>
+            `;
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('totalScore').textContent = '0';
+            document.getElementById('correctCount').textContent = '0';
+            
+            renderQuestion();
+        }
+
+        // Iniciar el juego
+        renderQuestion();
+    </script>
+</body>
+</html>
